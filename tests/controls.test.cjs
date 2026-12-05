@@ -21,11 +21,12 @@ test('multiple selected images are saved in sequence and controls are disabled d
   for (const id of ids) elements[id]=new Element();
   const toggles={grayscale:new Element(),flip:new Element(),grid:new Element()};
   const document={visibilityState:'visible',getElementById:id=>elements[id],createElement:()=>new Element(),querySelectorAll:()=>[],querySelector:s=>toggles[s.match(/"(.*?)"/)[1]]};
-  const saved=[]; let release;
+  const saved=[]; let release, releaseCommand, holdCommand=false;
+  const heldCommand=new Promise(resolve=>{releaseCommand=resolve;});
   const firstBitmap=new Promise(resolve=>{release=resolve;});
   let decodes=0;
   const context={document,console,setInterval(){},createImageBitmap:async()=>{decodes++; if(decodes===1) await firstBitmap; return {width:100,height:100,close(){}};},fetch:async(url,options)=>{
-    if(options?.method==='POST') {const body=JSON.parse(options.body); saved.push(body); return {ok:true,json:async()=>({brightness:100,size:90,background:'#000000'})};}
+    if(options?.method==='POST') {const body=JSON.parse(options.body); saved.push(body); if (holdCommand) { holdCommand=false; await heldCommand; } return {ok:true,json:async()=>({brightness:100,size:90,background:'#000000'})};}
     return {ok:true,json:async()=>({entries:[],selected:null,state:{brightness:100,size:90,background:'#000000'}})};
   }};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/controls.js'),'utf8'),context);
@@ -36,4 +37,10 @@ test('multiple selected images are saved in sequence and controls are disabled d
   assert.equal(saved.length,2); assert.ok(saved.every(x=>x.command==='upload'));
   assert.equal(elements.message.textContent,'2 of 2 saved.');
   assert.equal(input.disabled,false); assert.equal(elements.brightness.disabled,false); assert.equal(elements.size.disabled,false);
+  holdCommand=true;
+  const first=context.send('grayscale');
+  const second=context.send('posterize',0);
+  assert.equal(saved.length,3);
+  releaseCommand(); await first; await second;
+  assert.deepEqual(saved.slice(2).map(item=>item.command),['grayscale','posterize']);
 });

@@ -1,6 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let entries = [], selected = null, currentState = {}, busy = false, galleryGeneration = 0;
+const commandQueue = [];
 const notice = text => { $("message").textContent = text; };
 async function command(command, value) {
   galleryGeneration++;
@@ -56,7 +57,21 @@ async function refresh() {
   const next = JSON.stringify(data);
   if (next !== signature) { signature = next; entries = data.entries; selected = data.selected; currentState = data.state; render(); }
 }
-async function send(name,value) { if (busy) return; busy = true; try { await command(name,value); notice(""); } catch (error) { notice(error.message); } finally { busy = false; } }
+async function drainCommands() {
+  if (busy) return;
+  busy = true;
+  try {
+    while (commandQueue.length) {
+      const {name, value} = commandQueue.shift();
+      try { await command(name, value); notice(""); }
+      catch (error) { notice(error.message); }
+    }
+  } finally { busy = false; }
+}
+function send(name, value) {
+  commandQueue.push({name, value});
+  return drainCommands();
+}
 for (const [id,offset] of [["previous",-1],["next",1]]) $(id).addEventListener("click", () => { const i=entries.findIndex(e=>e.id===selected); if (i >= 0 && entries.length > 1) send("select",entries[(i+offset+entries.length)%entries.length].id); });
 let touchStart;
 $("current").addEventListener("touchstart",e=>{ if(e.touches.length===1) touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
@@ -66,7 +81,7 @@ document.querySelectorAll("[data-command]").forEach(button=>button.addEventListe
 $("posterize").addEventListener("change", () => send("posterize", Number($("posterize").value)));
 $("background").addEventListener("click",()=>send("background",currentState.background==="#ffffff"?"#000000":"#ffffff"));
 for (const setting of ["brightness","size"]) { $(setting).addEventListener("input",()=>{$(setting+"-value").textContent=$(setting).value+"%";}); $(setting).addEventListener("change",()=>send(setting,Number($(setting).value))); }
-$("add-url").addEventListener("click",async()=>{const value=$("url").value.trim(); if(!value) return; if (busy) return; busy=true; try {await command("url",value); $("url").value=""; notice("Image link added.");} catch(error){notice(error.message);} finally{busy=false;}});
+$("add-url").addEventListener("click",async()=>{const value=$("url").value.trim(); if(!value) return; if (busy) return; busy=true; try {await command("url",value); $("url").value=""; notice("Image link added.");} catch(error){notice(error.message);} finally{busy=false; void drainCommands();}});
 $("files").addEventListener("change",async event=>{
   const input=event.currentTarget, files=Array.from(input.files); if (!files.length || busy) return; busy=true; input.disabled=true;
   for (const setting of ["brightness", "size", "posterize"]) $(setting).disabled = true;
@@ -84,7 +99,7 @@ $("files").addEventListener("change",async event=>{
   }
   input.value=""; input.disabled=false;
   for (const setting of ["brightness", "size", "posterize"]) $(setting).disabled = false;
-  busy=false; notice(`${saved} of ${files.length} saved.`+(errors.length ? " " + errors.join(" ") : ""));
+  busy=false; void drainCommands(); notice(`${saved} of ${files.length} saved.`+(errors.length ? " " + errors.join(" ") : ""));
 });
 refresh().catch(()=>notice("Could not load references. Check the mirror connection."));
 setInterval(()=>{if(!busy && document.visibilityState==="visible") refresh().catch(()=>{});},5000);
