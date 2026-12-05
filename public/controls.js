@@ -8,6 +8,7 @@ async function command(command, value) {
   const response = await fetch("/art-reference/command", {method:"POST", headers:{"Content-Type":"application/json", "X-Art-Reference":"1"}, body:JSON.stringify({command,value})});
   if (!response.ok) { let data; try { data = await response.json(); } catch {} throw new Error(data?.error || "Could not contact the mirror."); }
   currentState = await response.json();
+  if (command === "select") selected = currentState.selected;
   try { await refresh(); } catch { notice("Saved, but the reference list could not refresh."); }
 }
 function setImage(element, src) {
