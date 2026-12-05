@@ -14,6 +14,16 @@ Show drawing references on a MagicMirror and control them from a phone on the sa
 
 No external service, API key, Pinterest account, or npm installation is required for the module. Direct image URLs depend on their hosts remaining accessible. Some hosts prevent embedding or previews.
 
+## Examples
+
+Two drawing studies beside references displayed on the mirror:
+
+![A portrait drawing beside its reference on the mirror](docs/examples/drawing-reference-1.png)
+
+![A second portrait study beside its reference on the mirror](docs/examples/drawing-reference-2.png)
+
+The photographs show reference images that may have separate rights from the module itself.
+
 ## Installation
 
 1. On the mirror, clone the module:
@@ -37,7 +47,7 @@ The module draws a full-screen overlay while the reference is shown; it does not
 
 ## Privacy and network access
 
-Reference images, image links, and display state are stored under `~/.local/share/mirror-art/`. The library holds up to 100 references, including links. To remove uploaded files, move them out of its `images` directory; removing saved URL entries currently requires editing `state.json` while MagicMirror is stopped. Back up the data directory before editing it. Uploaded images and URLs are not included in the source repository.
+Reference images, image links, and display state are stored under `~/.local/share/mirror-art/`. The library holds up to 100 references, including links. To remove uploaded files, move them out of its `images` directory; removing saved URL entries currently requires editing `state.json` while MagicMirror is stopped. Back up the data directory before editing it. Your uploaded images and saved URLs stay on your mirror and are not included in the module repository.
 
 **The control page has no login.** Anyone who can reach the MagicMirror web server can view the reference list and operate the controls. Use it only on a trusted network, configure MagicMirror's network access appropriately, and do not expose it directly to the internet. The same-origin check on control requests is not authentication. HTTP does not encrypt the images or links on the local network.
 
