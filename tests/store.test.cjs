@@ -84,3 +84,14 @@ test('partial image write is cleaned up and is not listed', t => {
   assert.equal(store.snapshot().count,0);
   assert.deepEqual(fs.readdirSync(store.images),[]);
 });
+
+test('posterize validates levels, persists, and resets without altering images', t => {
+  const store=fixture(t);
+  const image='data:image/jpeg;base64,/9j/2Q==';
+  const original=store.command({command:'upload',value:image}).src;
+  assert.equal(store.command({command:'posterize',value:3}).posterize,3);
+  assert.equal(new ArtStore(store.directory).snapshot().posterize,3);
+  for (const value of [1,9,2.5,'3',null]) assert.throws(()=>store.command({command:'posterize',value}));
+  assert.equal(store.snapshot().src,original);
+  assert.equal(store.command({command:'reset'}).posterize,0);
+});

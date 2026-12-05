@@ -8,7 +8,8 @@ Show drawing references on a MagicMirror and control them from a phone on the sa
 
 - Upload several images, with individual success and error reporting. The browser resizes uploads to at most 1920 pixels on their longest side and saves JPEG copies; originals are unchanged.
 - Preview the previous and next references, swipe between them, or tap an image in the thumbnail strip.
-- Add direct HTTP(S) image links, change brightness and image size, flip or convert the display to grayscale, add a thirds grid, and select a white or black surround.
+- Add direct HTTP(S) image links, change brightness and image size, flip, convert the display to grayscale, or posterize it into 2–8 colour levels per channel; add a thirds grid, and select a white or black surround.
+- Posterization affects only the displayed reference and can be combined with grayscale; it never changes the saved image.
 - Return to the regular mirror. References do not advance automatically. Settings and saved references persist; the mirror starts on its normal dashboard.
 
 No external service, API key, Pinterest account, or npm installation is required for the module. Direct image URLs depend on their hosts remaining accessible. Some hosts prevent embedding or previews.

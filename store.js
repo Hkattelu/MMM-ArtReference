@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const defaults = { active: false, selected: null, brightness: 100, size: 90, background: "#000000", grayscale: false, flip: false, grid: false };
+const defaults = { active: false, selected: null, brightness: 100, size: 90, background: "#000000", grayscale: false, flip: false, grid: false, posterize: 0 };
 class ArtStore {
   constructor(directory) {
     this.directory = directory;
@@ -105,6 +105,9 @@ class ArtStore {
         this.state[command] = Math.max(command === "size" ? 30 : 10, Math.min(100, number));
         break;
       }
+      case "posterize":
+        if (!Number.isInteger(value) || (value !== 0 && (value < 2 || value > 8))) throw new Error("Choose off or 2 to 8 posterize levels.");
+        this.state.posterize = value; break;
       case "background":
         if (!["#000000", "#ffffff"].includes(value)) throw new Error("Invalid background.");
         this.state.background = value; break;

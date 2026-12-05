@@ -17,7 +17,7 @@ test('multiple selected images are saved in sequence and controls are disabled d
     toDataURL() {return 'data:image/jpeg;base64,/9j/2Q==';}
   }
   const elements = {};
-  const ids=['message','count','empty','current-image','previous','next','previous-image','next-image','thumbnails','brightness','brightness-value','size','size-value','background','current','url','add-url','files'];
+  const ids=['message','count','empty','current-image','previous','next','previous-image','next-image','thumbnails','brightness','brightness-value','size','size-value','background','current','url','add-url','files','posterize'];
   for (const id of ids) elements[id]=new Element();
   const toggles={grayscale:new Element(),flip:new Element(),grid:new Element()};
   const document={visibilityState:'visible',getElementById:id=>elements[id],createElement:()=>new Element(),querySelectorAll:()=>[],querySelector:s=>toggles[s.match(/"(.*?)"/)[1]]};

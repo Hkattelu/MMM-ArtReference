@@ -16,6 +16,25 @@ Module.register("MMM-ArtReference", {
     this.grid = document.createElement("div");
     this.grid.className = "art-grid";
     this.picture.append(this.img, this.grid);
+    // SVG component transfer quantizes displayed colours without changing the source image.
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.setAttribute("aria-hidden", "true");
+    const filter = document.createElementNS(ns, "filter");
+    filter.setAttribute("id", "art-reference-posterize");
+    filter.setAttribute("color-interpolation-filters", "sRGB");
+    const transfer = document.createElementNS(ns, "feComponentTransfer");
+    this.posterizeChannels = ["R", "G", "B"].map(channel => {
+      const fn = document.createElementNS(ns, `feFunc${channel}`);
+      fn.setAttribute("type", "discrete");
+      transfer.append(fn);
+      return fn;
+    });
+    filter.append(transfer);
+    svg.append(filter);
+    stage.append(svg);
     this.message = document.createElement("p");
     this.message.className = "art-message";
     this.message.textContent = "Open /MMM-ArtReference/ on your phone to add a drawing reference.";
@@ -45,7 +64,12 @@ Module.register("MMM-ArtReference", {
     this.stage.hidden = !s.active;
     this.stage.style.background = s.background;
     this.stage.style.filter = `brightness(${s.brightness / 100})`;
-    this.img.style.filter = s.grayscale ? "grayscale(1)" : "none";
+    const levels = Number.isInteger(s.posterize) && s.posterize >= 2 && s.posterize <= 8 ? s.posterize : 0;
+    if (levels) {
+      const values = Array.from({length: levels}, (_, i) => (i / (levels - 1)).toFixed(6)).join(" ");
+      this.posterizeChannels.forEach(channel => channel.setAttribute("tableValues", values));
+    }
+    this.img.style.filter = [s.grayscale ? "grayscale(1)" : "", levels ? "url(#art-reference-posterize)" : ""].filter(Boolean).join(" ") || "none";
     this.img.style.transform = s.flip ? "scaleX(-1)" : "none";
     this.grid.hidden = !s.grid;
     const request = ++this.imageRequest;

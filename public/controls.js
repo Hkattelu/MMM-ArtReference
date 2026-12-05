@@ -42,6 +42,7 @@ function render() {
   strip.scrollLeft = oldScroll;
   focusedReplacement?.focus({preventScroll:true});
   for (const setting of ["brightness","size"]) { $(setting).value = currentState[setting]; $(setting + "-value").textContent = currentState[setting] + "%"; }
+  $("posterize").value = String(currentState.posterize ?? 0);
   for (const setting of ["grayscale","flip","grid"]) document.querySelector(`[data-command="${setting}"]`).setAttribute("aria-pressed",String(!!currentState[setting]));
   $("background").textContent = currentState.background === "#ffffff" ? "Black surround" : "White surround";
 }
@@ -62,12 +63,13 @@ $("current").addEventListener("touchstart",e=>{ if(e.touches.length===1) touchSt
 $("current").addEventListener("touchend",e=>{ if(!touchStart || !e.changedTouches.length) return; const dx=e.changedTouches[0].clientX-touchStart.x, dy=e.changedTouches[0].clientY-touchStart.y; touchStart=null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3) $(dx<0?"next":"previous").click(); },{passive:true});
 $("current").addEventListener("touchcancel",()=>{touchStart=null;});
 document.querySelectorAll("[data-command]").forEach(button=>button.addEventListener("click",()=>send(button.dataset.command)));
+$("posterize").addEventListener("change", () => send("posterize", Number($("posterize").value)));
 $("background").addEventListener("click",()=>send("background",currentState.background==="#ffffff"?"#000000":"#ffffff"));
 for (const setting of ["brightness","size"]) { $(setting).addEventListener("input",()=>{$(setting+"-value").textContent=$(setting).value+"%";}); $(setting).addEventListener("change",()=>send(setting,Number($(setting).value))); }
 $("add-url").addEventListener("click",async()=>{const value=$("url").value.trim(); if(!value) return; if (busy) return; busy=true; try {await command("url",value); $("url").value=""; notice("Image link added.");} catch(error){notice(error.message);} finally{busy=false;}});
 $("files").addEventListener("change",async event=>{
   const input=event.currentTarget, files=Array.from(input.files); if (!files.length || busy) return; busy=true; input.disabled=true;
-  for (const setting of ["brightness", "size"]) $(setting).disabled = true;
+  for (const setting of ["brightness", "size", "posterize"]) $(setting).disabled = true;
   let saved=0; const errors=[];
   for (const [i,file] of files.entries()) {
     let bitmap;
@@ -81,7 +83,7 @@ $("files").addEventListener("change",async event=>{
     } catch(error) { errors.push(`${file.name}: ${error.message || "Could not open image."}`); } finally {bitmap?.close();}
   }
   input.value=""; input.disabled=false;
-  for (const setting of ["brightness", "size"]) $(setting).disabled = false;
+  for (const setting of ["brightness", "size", "posterize"]) $(setting).disabled = false;
   busy=false; notice(`${saved} of ${files.length} saved.`+(errors.length ? " " + errors.join(" ") : ""));
 });
 refresh().catch(()=>notice("Could not load references. Check the mirror connection."));
