@@ -1,0 +1,23 @@
+{
+  "name": "mmm-artreference",
+  "version": "0.1.0",
+  "description": "Show drawing references on a MagicMirror and manage them from a phone.",
+  "keywords": [
+    "magicmirror",
+    "drawing",
+    "art",
+    "reference"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hkattelu/MMM-ArtReference.git"
+  },
+  "homepage": "https://github.com/Hkattelu/MMM-ArtReference#readme",
+  "bugs": {
+    "url": "https://github.com/Hkattelu/MMM-ArtReference/issues"
+  }
+}
