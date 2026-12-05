@@ -21,13 +21,13 @@ test('multiple selected images are saved in sequence and controls are disabled d
   for (const id of ids) elements[id]=new Element();
   const toggles={grayscale:new Element(),flip:new Element(),grid:new Element()};
   const document={visibilityState:'visible',getElementById:id=>elements[id],createElement:()=>new Element(),querySelectorAll:()=>[],querySelector:s=>toggles[s.match(/"(.*?)"/)[1]]};
-  const saved=[]; let release, releaseCommand, holdCommand=false;
-  const heldCommand=new Promise(resolve=>{releaseCommand=resolve;});
+  const saved=[]; let release, releaseCommand, holdCommand=false, selected='a', background='#000000';
+  let heldCommand=new Promise(resolve=>{releaseCommand=resolve;});
   const firstBitmap=new Promise(resolve=>{release=resolve;});
   let decodes=0;
   const context={document,console,setInterval(){},createImageBitmap:async()=>{decodes++; if(decodes===1) await firstBitmap; return {width:100,height:100,close(){}};},fetch:async(url,options)=>{
-    if(options?.method==='POST') {const body=JSON.parse(options.body); saved.push(body); if (holdCommand) { holdCommand=false; await heldCommand; } return {ok:true,json:async()=>({brightness:100,size:90,background:'#000000'})};}
-    return {ok:true,json:async()=>({entries:[],selected:null,state:{brightness:100,size:90,background:'#000000'}})};
+    if(options?.method==='POST') {const body=JSON.parse(options.body); saved.push(body); if (holdCommand) { holdCommand=false; await heldCommand; } if(body.command==='select') selected=body.value; if(body.command==='background') background=body.value; return {ok:true,json:async()=>({brightness:100,size:90,background})};}
+    return {ok:true,json:async()=>({entries:[{id:'a',src:'/a'},{id:'b',src:'/b'},{id:'c',src:'/c'}],selected,state:{brightness:100,size:90,background}})};
   }};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/controls.js'),'utf8'),context);
   const input=elements.files; input.files=[{name:'one.jpg',size:10},{name:'two.png',size:10}];
@@ -43,4 +43,11 @@ test('multiple selected images are saved in sequence and controls are disabled d
   assert.equal(saved.length,3);
   releaseCommand(); await first; await second;
   assert.deepEqual(saved.slice(2).map(item=>item.command),['grayscale','posterize']);
+  heldCommand=new Promise(resolve=>{releaseCommand=resolve;}); holdCommand=true;
+  const stepOne=context.send('step',1), stepTwo=context.send('step',1);
+  releaseCommand(); await stepOne; await stepTwo;
+  assert.deepEqual(saved.slice(4,6).map(item=>item.value),['b','c']);
+  const bgOne=context.send('toggle-background'), bgTwo=context.send('toggle-background');
+  await bgOne; await bgTwo;
+  assert.deepEqual(saved.slice(6,8).map(item=>item.value),['#ffffff','#000000']);
 });

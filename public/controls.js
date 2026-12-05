@@ -62,7 +62,16 @@ async function drainCommands() {
   busy = true;
   try {
     while (commandQueue.length) {
-      const {name, value} = commandQueue.shift();
+      let {name, value} = commandQueue.shift();
+      if (name === "step") {
+        const index = entries.findIndex(entry => entry.id === selected);
+        if (index < 0 || entries.length < 2) continue;
+        value = entries[(index + value + entries.length) % entries.length].id;
+        name = "select";
+      } else if (name === "toggle-background") {
+        value = currentState.background === "#ffffff" ? "#000000" : "#ffffff";
+        name = "background";
+      }
       try { await command(name, value); notice(""); }
       catch (error) { notice(error.message); }
     }
@@ -72,14 +81,14 @@ function send(name, value) {
   commandQueue.push({name, value});
   return drainCommands();
 }
-for (const [id,offset] of [["previous",-1],["next",1]]) $(id).addEventListener("click", () => { const i=entries.findIndex(e=>e.id===selected); if (i >= 0 && entries.length > 1) send("select",entries[(i+offset+entries.length)%entries.length].id); });
+for (const [id,offset] of [["previous",-1],["next",1]]) $(id).addEventListener("click", () => send("step", offset));
 let touchStart;
 $("current").addEventListener("touchstart",e=>{ if(e.touches.length===1) touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
 $("current").addEventListener("touchend",e=>{ if(!touchStart || !e.changedTouches.length) return; const dx=e.changedTouches[0].clientX-touchStart.x, dy=e.changedTouches[0].clientY-touchStart.y; touchStart=null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3) $(dx<0?"next":"previous").click(); },{passive:true});
 $("current").addEventListener("touchcancel",()=>{touchStart=null;});
 document.querySelectorAll("[data-command]").forEach(button=>button.addEventListener("click",()=>send(button.dataset.command)));
 $("posterize").addEventListener("change", () => send("posterize", Number($("posterize").value)));
-$("background").addEventListener("click",()=>send("background",currentState.background==="#ffffff"?"#000000":"#ffffff"));
+$("background").addEventListener("click",()=>send("toggle-background"));
 for (const setting of ["brightness","size"]) { $(setting).addEventListener("input",()=>{$(setting+"-value").textContent=$(setting).value+"%";}); $(setting).addEventListener("change",()=>send(setting,Number($(setting).value))); }
 $("add-url").addEventListener("click",async()=>{const value=$("url").value.trim(); if(!value) return; if (busy) return; busy=true; try {await command("url",value); $("url").value=""; notice("Image link added.");} catch(error){notice(error.message);} finally{busy=false; void drainCommands();}});
 $("files").addEventListener("change",async event=>{
