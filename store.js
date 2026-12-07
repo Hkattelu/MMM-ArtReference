@@ -76,7 +76,7 @@ class ArtStore {
           fs.closeSync(fd);
           fd = null;
         } catch (error) {
-          if (fd !== null) { try { fs.closeSync(fd); } catch {} }
+          if (fd !== null) { try { fs.closeSync(fd); } catch { /* Preserve the original write error. */ } }
           if (created) { try { fs.unlinkSync(uploadedFile); } catch (cleanupError) { console.error("[MMM-ArtReference] Could not remove failed upload:", cleanupError.code || cleanupError.message); } }
           throw error;
         }

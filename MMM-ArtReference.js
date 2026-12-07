@@ -41,7 +41,7 @@ Module.register("MMM-ArtReference", {
     stage.append(this.picture, this.message);
     return stage;
   },
-  notificationReceived(name, payload) {
+  notificationReceived(name) {
     if (name === "DOM_OBJECTS_CREATED") {
       this.ready = true;
       this.sendSocketNotification("ART_GET");

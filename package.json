@@ -1,7 +1,9 @@
 {
   "name": "mmm-artreference",
   "version": "0.1.0",
+  "type": "commonjs",
   "description": "Show drawing references on a MagicMirror and manage them from a phone.",
+  "author": "Himanshu Kattelu",
   "keywords": [
     "magicmirror",
     "drawing",
@@ -10,7 +12,8 @@
   ],
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "lint": "eslint ."
   },
   "repository": {
     "type": "git",
@@ -19,5 +22,10 @@
   "homepage": "https://github.com/Hkattelu/MMM-ArtReference#readme",
   "bugs": {
     "url": "https://github.com/Hkattelu/MMM-ArtReference/issues"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

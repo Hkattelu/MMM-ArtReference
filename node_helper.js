@@ -34,7 +34,7 @@ module.exports = NodeHelper.create({
       }
     });
   },
-  socketNotificationReceived(name, payload) {
+  socketNotificationReceived(name) {
     try {
       if (name === "ART_GET") this.sendSocketNotification("ART_STATE", this.store.snapshot());
     } catch (error) {

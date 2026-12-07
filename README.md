@@ -45,6 +45,28 @@ The photographs show reference images that may have separate rights from the mod
 
 The module draws a full-screen overlay while the reference is shown; it does not require MMM-pages or alter MMM-Remote-Control. This package has not yet been verified with every module, display mode, reverse proxy, or MagicMirror version.
 
+## Configuration
+
+The module does not require any configuration options. Add it to the `modules` array in `config/config.js`:
+
+```js
+{
+  module: "MMM-ArtReference",
+  position: "fullscreen_above"
+},
+```
+
+## Update
+
+From the module directory on your mirror, pull the latest version and restart MagicMirror:
+
+```sh
+cd ~/MagicMirror/modules/MMM-ArtReference
+git pull --ff-only
+```
+
+Use your usual method to restart MagicMirror after updating. Your references and settings are stored separately under `~/.local/share/mirror-art/` and are not replaced by the update.
+
 ## Privacy and network access
 
 Reference images, image links, and display state are stored under `~/.local/share/mirror-art/`. The library holds up to 100 references, including links. To remove uploaded files, move them out of its `images` directory; removing saved URL entries currently requires editing `state.json` while MagicMirror is stopped. Back up the data directory before editing it. Your uploaded images and saved URLs stay on your mirror and are not included in the module repository.
@@ -57,6 +79,6 @@ Reference images, image links, and display state are stored under `~/.local/shar
 - Upload files must be under 30 MB each. The browser sends a compressed JPEG; the mirror reports individual save failures, including when the library is full.
 - A link must point directly to an image, not to a gallery or Pinterest board. Some sites block image loading or require login.
 - If controls do not load, check the MagicMirror process, its configured address/port and IP allowlist, then refresh the page. If the phone shows success but the mirror does not change, inspect the MagicMirror logs.
-- Test with `node --test tests/*.test.cjs` from this directory. Those tests do not replace a real installation and phone test.
+- For development checks, run `npm install`, then `npm test` and `npm run lint` from this directory. The lint tools require Node.js 20.19+, 22.13+, or 24+; ordinary module use does not require installing these tools. These checks do not replace a real installation and phone test.
 
 MIT licensed; see [LICENSE](LICENSE).
